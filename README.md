@@ -305,16 +305,6 @@ omniguard-aml/
 
 ---
 
-## 🗺️ What's Next (v2 Roadmap)
-
-- [ ] **Streaming Ingestion**: Real-time event streaming via Apache Kafka / Flink for continuous sub-second window aggregation.
-- [ ] **Graph Neural Networks (GNN)**: Persistent Neo4j integration with PyG/DGL graph neural networks to catch multi-hop layering and complex money-muling rings.
-- [ ] **Adverse Media & OSINT**: Live web and sanction screening integrations for automated customer intelligence.
-- [ ] **Regulatory SAR Automation**: Automatic FinCEN XML Suspicious Activity Report (SAR) narrative and package generation.
-- [ ] **Multi-Tenant RBAC**: Enterprise tenant isolation with cryptographic partition keys and role-based audit access.
-
----
-
 ## 📜 License & Credits
 
 - Licensed under the **MIT License**.

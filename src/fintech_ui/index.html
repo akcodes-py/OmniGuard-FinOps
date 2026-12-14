@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OmniGuard-Finops // Deterministic Ops Console</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">OmniGuard-Finops</span>
+      <span class="brand-sep">//</span>
+      <span class="brand-sub">Deterministic Ops Console</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Console views">
+      <button class="tab is-active" id="tab-reconciliation" role="tab" aria-selected="true" aria-controls="view-reconciliation" aria-keyshortcuts="1" data-view="reconciliation" type="button">Reconciliation Queue</button>
+      <button class="tab" id="tab-delta" role="tab" aria-selected="false" aria-controls="view-delta" aria-keyshortcuts="2" data-view="delta" type="button">Late-Event Delta Log</button>
+      <button class="tab" id="tab-rag" role="tab" aria-selected="false" aria-controls="view-rag" aria-keyshortcuts="3" data-view="rag" type="button">Citation-Locked RAG Verifier</button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="view is-active" id="view-reconciliation" role="tabpanel" aria-labelledby="tab-reconciliation">
+      <div class="view-head">
+        <div class="view-title">
+          <h1>Reconciliation Queue</h1>
+          <p class="view-sub">Ledger against bank feed. Partial matches require a human decision.</p>
+        </div>
+        <div class="kpis" id="recon-kpis"></div>
+      </div>
+
+      <div class="toolbar">
+        <input class="search" id="recon-search" type="search" placeholder="Filter TX ID, narration, reference" aria-label="Filter reconciliation rows">
+        <div class="chips" id="recon-filters" role="group" aria-label="Status filter">
+          <button class="chip is-active" data-status="ALL" type="button">All</button>
+          <button class="chip" data-status="PENDING_HUMAN_APPROVAL" type="button">Pending</button>
+          <button class="chip" data-status="AUTO_RECONCILED" type="button">Auto</button>
+          <button class="chip" data-status="APPROVED" type="button">Approved</button>
+          <button class="chip" data-status="REJECTED" type="button">Rejected</button>
+        </div>
+        <button class="btn" id="recon-refresh" type="button">Refresh</button>
+      </div>
+
+      <div class="panel table-panel">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Bank TX ID</th>
+              <th scope="col">Rail</th>
+              <th scope="col">Narration</th>
+              <th scope="col" class="num sortable" data-sort="amount">Amount<span class="sort-mark" aria-hidden="true"></span></th>
+              <th scope="col">Match Type</th>
+              <th scope="col" class="num sortable" data-sort="variance">Variance<span class="sort-mark" aria-hidden="true"></span></th>
+              <th scope="col">Status</th>
+              <th scope="col" class="actions-col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recon-body"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Decision Audit Log</h2>
+          <span class="panel-meta" id="audit-count">0 entries</span>
+        </div>
+        <div class="audit" id="recon-audit"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-delta" role="tabpanel" aria-labelledby="tab-delta" hidden>
+      <div class="view-head">
+        <div class="view-title">
+          <h1>Late-Event Delta Log</h1>
+          <p class="view-sub">Idempotent ingestion against a 72 hour rolling window. Alerts are append-only.</p>
+        </div>
+        <div class="kpis" id="delta-kpis"></div>
+      </div>
+
+      <form class="panel" id="delta-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="delta-account">Account ID</label>
+            <input id="delta-account" name="account_id" value="ACC-905" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="delta-key">Idempotency Key</label>
+            <input id="delta-key" name="idempotency_key" value="EVT-905-001" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="delta-amount">Amount</label>
+            <input id="delta-amount" name="amount" value="50000.00" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="delta-hours">Hours Late</label>
+            <input id="delta-hours" name="hours_late" value="8" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Inject Transaction</button>
+            <button class="btn" type="button" id="preset-duplicate">Inject Duplicate Key</button>
+            <button class="btn" type="button" id="preset-late">Inject Late Structuring Event</button>
+            <button class="btn" type="button" id="delta-refresh">Refresh State</button>
+          </div>
+          <p class="form-message" id="delta-message" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <div class="panel table-panel">
+        <div class="panel-head panel-head-inline">
+          <h2>Delta Alerts</h2>
+          <span class="panel-meta" id="delta-alert-count">0 alerts</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Delta ID</th>
+              <th scope="col">Account</th>
+              <th scope="col" class="num">Prev Total</th>
+              <th scope="col" class="num">New Total</th>
+              <th scope="col">Window</th>
+              <th scope="col" class="num">Threshold</th>
+              <th scope="col">Late?</th>
+              <th scope="col">Trigger Key</th>
+            </tr>
+          </thead>
+          <tbody id="delta-alerts"></tbody>
+        </table>
+      </div>
+
+      <div class="panel table-panel">
+        <div class="panel-head panel-head-inline">
+          <h2>Ingested Events</h2>
+          <span class="panel-meta" id="delta-event-count">0 events</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Idempotency Key</th>
+              <th scope="col">Account</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col">Event Timestamp</th>
+              <th scope="col">Received Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="delta-events"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="view-rag" role="tabpanel" aria-labelledby="tab-rag" hidden>
+      <div class="view-head">
+        <div class="view-title">
+          <h1>Citation-Locked RAG Verifier</h1>
+          <p class="view-sub">Chunk, quote and threshold checks run before an explanation is accepted.</p>
+        </div>
+        <div class="kpis" id="rag-kpis"></div>
+      </div>
+
+      <div class="rag-grid">
+        <div class="panel rag-rail">
+          <div class="field">
+            <label for="rag-context">Alert Context</label>
+            <textarea id="rag-context" rows="9">Cash deposits of 1,050,000 received across two branches with no supporting invoice and a late 72 hour settlement delay.</textarea>
+          </div>
+          <div class="field">
+            <label for="rag-mode">Verification Scenario</label>
+            <select id="rag-mode">
+              <option value="VALID">Valid Citation</option>
+              <option value="RETRY_FIX">Hallucinated Quote / Auto-Retry Fix</option>
+              <option value="HALLUCINATE_FAIL">Fabricated Chunk / Fail-Closed Escalation</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="button" id="rag-run">Run Verifier</button>
+          <p class="rail-note">Offline deterministic simulation. Set GROQ_API_KEY to use a live model.</p>
+        </div>
+
+        <div class="panel rag-output" id="rag-output" aria-live="polite">
+          <div class="empty">No verification run yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -13,9 +13,26 @@
 [![LightGBM](https://img.shields.io/badge/ML-LightGBM%20%2B%20IsolationForest-ff69b4?style=for-the-badge)](#-measured-results)
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](#)
 
-[Overview](#-overview) • [Key Features](#-key-features) • [Architecture](#-system-architecture) • [Measured Benchmarks](#-measured-results) • [Quickstart](#-quickstart-local-no-docker) • [Web Interface](#-web-interface) • [Security & Compliance Invariants](#-strict-refusals--compliance-invariants)
+[Demo](#-demo) • [Overview](#-overview) • [Key Features](#-key-features) • [Architecture](#-system-architecture) • [Measured Benchmarks](#-measured-results) • [Quickstart](#-quickstart-local-no-docker) • [Web Interface](#-web-interface) • [Security & Compliance Invariants](#-strict-refusals--compliance-invariants)
 
 </div>
+
+---
+
+## ▶ Demo
+
+<p align="center">
+  <a href="https://drive.google.com/file/d/1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b/view?usp=drive_link">
+    <img src="https://drive.google.com/thumbnail?id=1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b&sz=w1600" alt="OmniGuard-Finops console demo: reconciliation queue, late-event delta log, citation-locked RAG verifier" width="880">
+  </a>
+</p>
+
+<p align="center">
+  <b><a href="https://drive.google.com/file/d/1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b/view?usp=drive_link">▶ Watch the 21-second demo</a></b><br>
+  <sub>Reconciliation with Decimal variance, a late-event window crossing, and a citation check that fails closed. Hosted on Google Drive (MP4, 1080p).</sub>
+</p>
+
+The clip is rendered from the deterministic ops console in `src/fintech_ui/`; every frame is real console state, not a mockup.
 
 ---
 

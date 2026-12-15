@@ -197,3 +197,100 @@ in Docker Desktop environment with live ARQ job queues and persistent pgvector i
 ### P3. Real-Time Streaming Architecture — PROPOSED
 Call: Transition from windowed batch processing to Apache Kafka / Apache Flink
 streaming ingestion for sub-second anomaly detection.
+
+---
+
+## Console decisions (OmniGuard-Finops, 2026-12-14 → 2026-12-15)
+
+### D23. Console isolated in `fintech_core/` + `fintech_ui/` — ACCEPTED (2026-12-14)
+Context: the repo already ships the AML platform in `src/omniguard/`, a React `ui/` and a
+Postgres schema. Shipping a second product inside it risked breaking the first.
+Decision: all console backend code lives in `src/fintech_core/`, all console frontend in
+`src/fintech_ui/`, tests in `tests/test_fintech_core.py`. Directory names keep the `fintech_`
+prefix; only product branding says OmniGuard-Finops.
+Consequence: both surfaces coexist and run independently; a fintech change cannot regress the 32
+AML tests. The cost is two similarly named trees, documented in `MEMORY.md` §3.
+
+### D24. Money is `Decimal`, serialized as a string — ACCEPTED (2026-12-14)
+Context: floats lose paise and let a model "explain" arithmetic that is wrong.
+Decision: every monetary field is `decimal.Decimal`, constructed from strings; `model_dump(mode =
+"json")` then emits strings; variance, sums and threshold comparisons are done in Python only.
+Consequence: `10000.00` stays `10000.00` across API, UI and video. No rounding helper exists, so a
+future contributor cannot accidentally reintroduce float math without failing review.
+
+### D25. Citation-locked verification with a three-attempt fail-closed ceiling — ACCEPTED (2026-12-14)
+Context: the AML platform already proves that unverified LLM output is the main risk; the console
+needed the same guarantee without its infrastructure.
+Decision: three deterministic gates per claim (chunk was retrieved, quote exists after
+normalisation, extracted threshold appears in the quote). Failures feed back for at most three
+attempts, then `ESCALATED_TO_HUMAN` with `summary = None` and the failure codes preserved.
+Consequence: the demo can show a real failure (`HALLUCINATE_FAIL`) instead of asserting safety.
+Latency is bounded at three model calls.
+
+### D26. Pure-Python TF-IDF instead of pgvector for retrieval — ACCEPTED (2026-12-14)
+Context: the console must run on a laptop with no Docker, no keys and no GPU, and must be
+deterministic in CI.
+Decision: a small TF-IDF index over four seeded policy documents (`retriever.py`), no embeddings,
+no vector store.
+Consequence: zero infrastructure and reproducible ranking; retrieval quality will not scale to a
+large corpus, which is recorded as a known limitation rather than hidden.
+
+### D27. Console UI is static files served by FastAPI `StaticFiles` — ACCEPTED (2026-12-14)
+Context: the React `ui/` needs Node and a build step; the console had to be one command to run.
+Decision: plain HTML/CSS/JS mounted at `/` after all API routes.
+Consequence: no Node on the demo path and no build artefacts to commit. The mount must remain the
+last statement in `api.py`, otherwise it shadows the API.
+
+### D28. Deterministic simulation LLM by default, Groq optional — ACCEPTED (2026-12-14)
+Context: a live provider makes demos flaky, slow and dependent on a key.
+Decision: `_build_simulation_llm` is the default and reproduces three scripted behaviours
+(`VALID`, `RETRY_FIX`, `HALLUCINATE_FAIL`). `GROQ_API_KEY` switches to a real call, and any
+exception on that path becomes a verification failure, never a silent fallback to a canned answer.
+Consequence: every test and every demo is offline and reproducible; the live path is exercised
+only when a key exists, and fails closed when it does not work.
+
+### D29. Terminal-grade UI constraints, full-width layout — ACCEPTED (2026-12-15)
+Context: the first console draft read as a marketing dashboard; the audience is compliance
+operators who live in tables.
+Decision: flat palette (`#0B0D10`, `#12151A`, `#232830`), muted semantic status colours, monospace
+tabular numerals, no gradients, glass, shadows, emoji or hero copy. Layout is full-width, panels
+fill the viewport height, dense rows with filters, sorting and expand.
+Consequence: the UI looks like an internal tool rather than a landing page. `AGENTS.md` §5 makes
+the constraint binding for future changes.
+
+### D30. Lint and type gates scoped to the console; `ruff format` not adopted — ACCEPTED (2026-12-15)
+Context: the repo had no lint or type gate, and `ruff format` would rewrite every module because
+house style keeps spaces around `=` in keyword arguments.
+Decision: `ruff` (E, F, W, I, N, UP, B, C4, SIM, RUF, S, ASYNC, PIE, RET) and `mypy`
+(`disallow_untyped_defs`) run over `src/fintech_core` from `pyproject.toml`; `ruff format` is
+deliberately not enforced.
+Consequence: 96 mechanical issues were fixed, 3 real type bugs were found in `corpus.py` and
+`rag_pipeline.py` (a `list[PolicyChunk]` that actually held strings, an untyped retriever
+parameter), and the gate is reproducible locally and in CI. Formatting churn stays out of history.
+
+### D31. Promo video built with brag-slim, captured frame-by-frame — ACCEPTED (2026-12-15)
+Context: `latent-spaces/brag` routes to Hyperframes, which needs CLI access/keys not available
+here; Playwright's bundled ffmpeg only handles mjpeg/webm.
+Decision: use the brag-slim workflow: a deterministic `video.html` composition, `render.cjs`
+driving Playwright at 30 fps (618 frames), and a full ffmpeg from
+`pip install --target .\tools imageio-ffmpeg` to encode H.264 + AAC with music from the brag asset
+library.
+Consequence: a 20.6 s 1080p MP4 with no paid renderer. Output lives in
+`C:\Users\Atul Kumar\omniguard-video\` and is never committed; the README links a Drive copy.
+
+### D32. README roadmap removed, demo link surfaced at the top — ACCEPTED (2026-12-15)
+Context: the owner asked for the roadmap section gone and for visitors to see the demo immediately.
+Decision: delete `## 🗺️ What's Next (v2 Roadmap)` and place a demo card (Drive thumbnail linking to
+the hosted MP4) directly under the badges, above the Overview.
+Consequence: the README leads with proof instead of promises. P1–P3 above remain internal
+proposals; they are no longer published as a roadmap.
+
+### D33. Governance documents become the change contract — ACCEPTED (2026-12-15)
+Context: rules lived in conversation and in one agent's memory; a second contributor would have
+had to rediscover them.
+Decision: `AGENTS.md` (rules, definition of done), `MEMORY.md` (project knowledge and runtime
+facts), `DECISIONS.md` (this log), `WORKFLOWS.md` (dev/test/debug/deploy) and `standards.config`
+(SOLID, OWASP, WCAG, prod readiness, testing, lint, types, edge cases, documentation, references).
+Enforcement is `scripts/verify.ps1` locally and the `quality` job in CI.
+Consequence: a change is reviewable against written rules, and every future decision has a home.
+The documents are updated in the same commit as the change they describe.

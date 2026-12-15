@@ -275,13 +275,14 @@ Decision: use the brag-slim workflow: a deterministic `video.html` composition, 
 driving Playwright at 30 fps (618 frames), and a full ffmpeg from
 `pip install --target .\tools imageio-ffmpeg` to encode H.264 + AAC with music from the brag asset
 library.
-Consequence: a 20.6 s 1080p MP4 with no paid renderer. Output lives in
-`C:\Users\Atul Kumar\omniguard-video\` and is never committed; the README links a Drive copy.
+Consequence: a 20.6 s 1080p MP4 with no paid renderer. Build artefacts stay in
+`C:\Users\Atul Kumar\omniguard-video\`; the MP4 and an animated GIF preview are committed under
+`docs/` (see D34).
 
 ### D32. README roadmap removed, demo link surfaced at the top — ACCEPTED (2026-12-15)
 Context: the owner asked for the roadmap section gone and for visitors to see the demo immediately.
-Decision: delete `## 🗺️ What's Next (v2 Roadmap)` and place a demo card (Drive thumbnail linking to
-the hosted MP4) directly under the badges, above the Overview.
+Decision: delete `## 🗺️ What's Next (v2 Roadmap)` and place a demo block directly under the badges,
+above the Overview.
 Consequence: the README leads with proof instead of promises. P1–P3 above remain internal
 proposals; they are no longer published as a roadmap.
 
@@ -294,3 +295,16 @@ facts), `DECISIONS.md` (this log), `WORKFLOWS.md` (dev/test/debug/deploy) and `s
 Enforcement is `scripts/verify.ps1` locally and the `quality` job in CI.
 Consequence: a change is reviewable against written rules, and every future decision has a home.
 The documents are updated in the same commit as the change they describe.
+
+### D34. README embeds the demo as an animated GIF, not a link — ACCEPTED (2026-12-15)
+Context: the first version put a Drive thumbnail in the README, which still asked a visitor to click
+through to another site to see anything move. GitHub strips iframe and video tags from Markdown,
+so an embedded player is not available.
+Decision: commit the encoded MP4 as `docs/demo.mp4` and embed a 1280x720, 15 fps, 128-colour
+animated GIF as `docs/demo.gif` (1.22 MB) at the top of the README; the GIF is the click target
+for the MP4. Encoding uses ffmpeg palettegen/paletteuse with a static palette, which keeps a flat
+dark UI legible and small.
+Consequence: the demo plays on the repository page with no external host and no redirect. The
+repository grows by 2.4 MB, which is acceptable for a launch README. The Drive copy remains an
+optional mirror recorded in `MEMORY.md` but is no longer required for the demo to work.
+

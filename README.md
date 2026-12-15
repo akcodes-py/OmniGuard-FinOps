@@ -22,17 +22,19 @@
 ## ▶ Demo
 
 <p align="center">
-  <a href="https://drive.google.com/file/d/1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b/view?usp=drive_link">
-    <img src="https://drive.google.com/thumbnail?id=1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b&sz=w1600" alt="OmniGuard-Finops console demo: reconciliation queue, late-event delta log, citation-locked RAG verifier" width="880">
+  <a href="docs/demo.mp4">
+    <img src="docs/demo.gif" alt="OmniGuard-Finops console demo: reconciliation queue, late-event delta log, citation-locked RAG verifier" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <b><a href="https://drive.google.com/file/d/1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b/view?usp=drive_link">▶ Watch the 21-second demo</a></b><br>
-  <sub>Reconciliation with Decimal variance, a late-event window crossing, and a citation check that fails closed. Hosted on Google Drive (MP4, 1080p).</sub>
+  <b>▶ 21 seconds, the real console</b> — reconciliation with a Decimal variance, a late-event window
+  crossing, and a citation check that fails closed.<br>
+  <sub>Animated preview above · full 1080p MP4 with sound at <a href="docs/demo.mp4">docs/demo.mp4</a></sub>
 </p>
 
-The clip is rendered from the deterministic ops console in `src/fintech_ui/`; every frame is real console state, not a mockup.
+Every frame is captured from the deterministic ops console in `src/fintech_ui/`; nothing is a mockup
+and no number on screen is staged.
 
 ---
 

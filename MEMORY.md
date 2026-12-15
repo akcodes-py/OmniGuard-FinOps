@@ -106,12 +106,14 @@ a route below the mount makes it unreachable.
 
 | Asset | Location |
 |---|---|
-| Demo video (MP4, 20.6 s, 1080p, 1.16 MB) | `C:\Users\Atul Kumar\omniguard-video\brag.mp4` |
-| Hosted copy linked from README | `https://drive.google.com/file/d/1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b/view` |
-| Video source | `omniguard-video\video.html` + `render.cjs`, frames in `frames/` |
+| Demo video (MP4, 20.6 s, 1080p, 1.16 MB) | `docs/demo.mp4` (committed) |
+| Animated README preview (GIF, 1280x720, 15 fps, 1.22 MB) | `docs/demo.gif` (committed) |
+| Video build source | `C:\Users\Atul Kumar\omniguard-video\` (`video.html`, `render.cjs`, `frames/`) |
+| Hosted mirror (optional) | `https://drive.google.com/file/d/1cVgIQ6bvIzYONgl4iy_ULpfvPWsse-6b/view` |
 | brag skill checkout | `C:\Users\Atul Kumar\brag` (reference only, never pushed here) |
 
-The video directory is deliberately outside the repository; only the Drive link is committed.
+Build artefacts (frames, stills, ffmpeg tooling) stay outside the repository. The two deliverables
+that the README needs are committed so the demo renders on the repo page with no external host.
 
 ## 8. Verified behaviour (what "green" means)
 

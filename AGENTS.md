@@ -109,8 +109,10 @@ Update the companion document in the same commit as the code change. A rule chan
 
 - Push target is `https://github.com/akcodes-py/OmniGuard-FinOps` (remote `finops`,
   local `master` → remote `main`).
-- The promo video and its build artefacts live outside the repository
-  (`C:\Users\Atul Kumar\omniguard-video\`). Only the hosted link appears in the README.
+- The promo video is committed as `docs/demo.mp4` with an animated `docs/demo.gif` embedded at the
+  top of the README, so GitHub visitors see the product move without leaving the page. Frames,
+  stills and the ffmpeg tooling stay outside the repository in
+  `C:\Users\Atul Kumar\omniguard-video\`. Keep both deliverables under 2 MB.
 - A release is: clean tree → `scripts/verify.ps1` green → commit → push → remote SHA confirmed.
 
 ## 9. Definition of done

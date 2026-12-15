@@ -2,6 +2,7 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from fintech_core.api import _build_simulation_llm, app
 from fintech_core.corpus import load_default_chunks
@@ -75,7 +76,7 @@ def test_delta_late_arrival_emits_immutable_alert():
     assert alert.is_late_arrival is True
     assert alert.triggering_event_key == "EVT-904-003"
     assert len(engine.alerts) == 1
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         alert.new_window_total = Decimal("1")
 
 

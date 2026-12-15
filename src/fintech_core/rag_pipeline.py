@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from typing import Callable, List
+from collections.abc import Callable
 
+from .retriever import SimpleTFIDFRetriever
 from .schemas import (
     LLMExplanationDraft,
     PolicyChunk,
@@ -11,7 +12,7 @@ from .schemas import (
 from .verifier import verify_explanation
 
 LLMCallable = Callable[
-    [str, str, List[PolicyChunk], int, List[VerificationFailure]],
+    [str, str, list[PolicyChunk], int, list[VerificationFailure]],
     LLMExplanationDraft,
 ]
 
@@ -19,12 +20,12 @@ LLMCallable = Callable[
 def generate_verified_explanation(
     alert_id: str,
     alert_context: str,
-    retriever,
+    retriever: SimpleTFIDFRetriever,
     llm_fn: LLMCallable,
     max_attempts: int = 3,
 ) -> VerifiedExplanation:
-    prior_failures: List[VerificationFailure] = []
-    last_failures: List[VerificationFailure] = []
+    prior_failures: list[VerificationFailure] = []
+    last_failures: list[VerificationFailure] = []
 
     for attempt in range(1, max_attempts + 1):
         retrieved_chunks = retriever.retrieve(alert_context, top_k = 3)

@@ -1,15 +1,14 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import List
 
 from .schemas import BankFeedRow, LedgerEntry, TransactionEvent
 
-BASE_TIME = datetime(2026, 1, 5, 9, 0, tzinfo = timezone.utc)
+BASE_TIME = datetime(2026, 1, 5, 9, 0, tzinfo = UTC)
 
 
-def get_seed_ledger() -> List[LedgerEntry]:
+def get_seed_ledger() -> list[LedgerEntry]:
     return [
         LedgerEntry(
             ledger_id = "LED-1001",
@@ -28,7 +27,7 @@ def get_seed_ledger() -> List[LedgerEntry]:
     ]
 
 
-def get_seed_bank_feed() -> List[BankFeedRow]:
+def get_seed_bank_feed() -> list[BankFeedRow]:
     return [
         BankFeedRow(
             bank_tx_id = "BNK-NEFT-9001",
@@ -54,7 +53,7 @@ def get_seed_bank_feed() -> List[BankFeedRow]:
     ]
 
 
-def get_seed_events() -> List[TransactionEvent]:
+def get_seed_events() -> list[TransactionEvent]:
     return [
         TransactionEvent(
             idempotency_key = "EVT-904-001",

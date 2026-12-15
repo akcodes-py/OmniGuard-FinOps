@@ -5,7 +5,7 @@ import os
 import re
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import List, Literal
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from .corpus import load_default_chunks
 from .delta_engine import RollingWindowDeltaEngine
-from .rag_pipeline import generate_verified_explanation
+from .rag_pipeline import LLMCallable, generate_verified_explanation
 from .reconciliation import BankReconciliationEngine
 from .retriever import SimpleTFIDFRetriever
 from .schemas import (
@@ -92,9 +92,9 @@ def post_reconciliation_decision(bank_tx_id: str, payload: DecisionRequest) -> d
             bank_tx_id, payload.decision
         )
     except KeyError as error:
-        raise HTTPException(status_code = 404, detail = str(error))
+        raise HTTPException(status_code = 404, detail = str(error)) from error
     except ValueError as error:
-        raise HTTPException(status_code = 409, detail = str(error))
+        raise HTTPException(status_code = 409, detail = str(error)) from error
     return {"match": updated.model_dump(mode = "json")}
 
 
@@ -141,19 +141,19 @@ def post_rag_verify(payload: RagVerifyRequest) -> dict:
     }
 
 
-def _select_llm(mode: str):
+def _select_llm(mode: str) -> LLMCallable:
     if os.environ.get("GROQ_API_KEY"):
         return _build_groq_llm()
     return _build_simulation_llm(mode)
 
 
-def _build_simulation_llm(mode: str):
+def _build_simulation_llm(mode: str) -> LLMCallable:
     def simulate(
         alert_id: str,
         alert_context: str,
-        chunks: List[PolicyChunk],
+        chunks: list[PolicyChunk],
         attempt: int,
-        prior_failures: List[VerificationFailure],
+        prior_failures: list[VerificationFailure],
     ) -> LLMExplanationDraft:
         chunk = _pick_numbered_chunk(chunks)
         quote = _pick_numbered_sentence(chunk.text)
@@ -184,13 +184,13 @@ def _build_simulation_llm(mode: str):
     return simulate
 
 
-def _build_groq_llm():
+def _build_groq_llm() -> LLMCallable:
     def call_groq(
         alert_id: str,
         alert_context: str,
-        chunks: List[PolicyChunk],
+        chunks: list[PolicyChunk],
         attempt: int,
-        prior_failures: List[VerificationFailure],
+        prior_failures: list[VerificationFailure],
     ) -> LLMExplanationDraft:
         api_key = os.environ["GROQ_API_KEY"]
         chunk_text = "\n\n".join(
@@ -234,7 +234,7 @@ def _build_groq_llm():
     return call_groq
 
 
-def _pick_numbered_chunk(chunks: List[PolicyChunk]) -> PolicyChunk:
+def _pick_numbered_chunk(chunks: list[PolicyChunk]) -> PolicyChunk:
     if not chunks:
         raise ValueError("No policy chunks retrieved")
     for chunk in chunks:
@@ -255,8 +255,8 @@ def _pick_numbered_sentence(text: str) -> str:
     return sentences[0] if sentences else text.strip()
 
 
-def _extract_decimal_tokens(text: str) -> List[Decimal]:
-    values: List[Decimal] = []
+def _extract_decimal_tokens(text: str) -> list[Decimal]:
+    values: list[Decimal] = []
     for raw in NUMBER_FINDER.findall(text):
         try:
             values.append(Decimal(raw.replace(",", "")))

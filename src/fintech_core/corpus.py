@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import re
-from typing import Dict, List
 
 from .schemas import PolicyChunk
 
-POLICY_DOCUMENTS: Dict[str, Dict[str, str]] = {
+POLICY_DOCUMENTS: dict[str, dict[str, str]] = {
     "DOC_RBI_CTR_01": {
         "title": "RBI Cash Transaction Reporting",
         "text": (
@@ -52,11 +51,11 @@ def chunk_document(
     title: str,
     text: str,
     max_chars: int = 400,
-) -> List[PolicyChunk]:
+) -> list[PolicyChunk]:
     paragraphs = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
     if not paragraphs:
         paragraphs = [text.strip()]
-    chunks: List[PolicyChunk] = []
+    chunks: list[str] = []
     buffer = ""
     for paragraph in paragraphs:
         candidate = f"{buffer} {paragraph}".strip() if buffer else paragraph
@@ -78,8 +77,8 @@ def chunk_document(
     ]
 
 
-def load_default_chunks() -> List[PolicyChunk]:
-    chunks: List[PolicyChunk] = []
+def load_default_chunks() -> list[PolicyChunk]:
+    chunks: list[PolicyChunk] = []
     for doc_id, document in POLICY_DOCUMENTS.items():
         chunks.extend(
             chunk_document(doc_id, document["title"], document["text"])

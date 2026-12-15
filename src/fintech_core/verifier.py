@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 from decimal import Decimal, InvalidOperation
-from typing import List, Tuple
 
 from .corpus import normalize_text
 from .schemas import (
@@ -16,9 +15,9 @@ NUMBER_PATTERN = re.compile(r"\d+(?:,\d+)*(?:\.\d+)?")
 
 def verify_explanation(
     draft: LLMExplanationDraft,
-    retrieved_chunks: List[PolicyChunk],
-) -> Tuple[bool, List[VerificationFailure]]:
-    failures: List[VerificationFailure] = []
+    retrieved_chunks: list[PolicyChunk],
+) -> tuple[bool, list[VerificationFailure]]:
+    failures: list[VerificationFailure] = []
     if not draft.claims:
         failures.append(
             VerificationFailure(
@@ -79,8 +78,8 @@ def verify_explanation(
     return len(failures) == 0, failures
 
 
-def _extract_numbers(text: str) -> List[Decimal]:
-    numbers: List[Decimal] = []
+def _extract_numbers(text: str) -> list[Decimal]:
+    numbers: list[Decimal] = []
     for raw in NUMBER_PATTERN.findall(text):
         try:
             numbers.append(Decimal(raw.replace(",", "")))
@@ -89,6 +88,6 @@ def _extract_numbers(text: str) -> List[Decimal]:
     return numbers
 
 
-def _format_numbers(numbers: List[Decimal]) -> str:
+def _format_numbers(numbers: list[Decimal]) -> str:
     ordered = sorted(set(numbers))
     return "[" + ", ".join(str(number) for number in ordered) + "]"

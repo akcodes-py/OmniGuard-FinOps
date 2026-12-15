@@ -17,6 +17,18 @@ uvicorn src.fintech_core.api:app --reload --port 8000
 
 The console is available at `http://127.0.0.1:8000`.
 
+## Engineering contract
+
+| Document | Purpose |
+|---|---|
+| [`AGENTS.md`](../../AGENTS.md) | Coding and engineering rules, definition of done |
+| [`MEMORY.md`](../../MEMORY.md) | Project knowledge, module map, runtime facts |
+| [`DECISIONS.md`](../../DECISIONS.md) | Technical decision log (D23-D33 cover this console) |
+| [`WORKFLOWS.md`](../../WORKFLOWS.md) | Dev, test, debug and deployment procedures |
+| [`standards.config`](../../standards.config) | SOLID, OWASP, WCAG and production-readiness standards |
+
+Gate: `.\scripts\verify.ps1` (ruff, mypy, pytest).
+
 ## Test
 
 ```

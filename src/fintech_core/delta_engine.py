@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import Dict, List
 
 from .schemas import DeltaAlert, TransactionEvent
 
@@ -17,23 +16,23 @@ class RollingWindowDeltaEngine:
         self.threshold = Decimal(threshold)
         self.window_hours = window_hours
         self._seen_keys: set[str] = set()
-        self._events_by_account: Dict[str, List[TransactionEvent]] = {}
-        self._alerts: List[DeltaAlert] = []
+        self._events_by_account: dict[str, list[TransactionEvent]] = {}
+        self._alerts: list[DeltaAlert] = []
 
     @property
-    def alerts(self) -> List[DeltaAlert]:
+    def alerts(self) -> list[DeltaAlert]:
         return list(self._alerts)
 
-    def events_for_account(self, account_id: str) -> List[TransactionEvent]:
+    def events_for_account(self, account_id: str) -> list[TransactionEvent]:
         return list(self._events_by_account.get(account_id, []))
 
-    def all_events(self) -> List[TransactionEvent]:
-        events: List[TransactionEvent] = []
+    def all_events(self) -> list[TransactionEvent]:
+        events: list[TransactionEvent] = []
         for account_events in self._events_by_account.values():
             events.extend(account_events)
         return events
 
-    def ingest_event(self, event: TransactionEvent) -> Dict:
+    def ingest_event(self, event: TransactionEvent) -> dict:
         if event.idempotency_key in self._seen_keys:
             return {
                 "accepted": False,
@@ -68,7 +67,7 @@ class RollingWindowDeltaEngine:
                 threshold = self.threshold,
                 triggering_event_key = event.idempotency_key,
                 is_late_arrival = is_late_arrival,
-                created_at = datetime.now(timezone.utc),
+                created_at = datetime.now(UTC),
             )
             self._alerts.append(alert)
             return {

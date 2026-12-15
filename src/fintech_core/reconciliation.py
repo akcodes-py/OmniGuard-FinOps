@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Callable, Dict, List, Literal, Optional
+from typing import Literal
 
 from .schemas import BankFeedRow, LedgerEntry, ReconciliationMatch
 
@@ -13,20 +14,20 @@ def _normalize_code(value: str) -> str:
 
 
 class BankReconciliationEngine:
-    def __init__(self, ledger_entries: List[LedgerEntry]):
+    def __init__(self, ledger_entries: list[LedgerEntry]):
         self.ledger_entries = list(ledger_entries)
-        self.matches: List[ReconciliationMatch] = []
-        self.audit_log: List[Dict] = []
+        self.matches: list[ReconciliationMatch] = []
+        self.audit_log: list[dict] = []
 
     def reconcile(
         self,
-        bank_rows: List[BankFeedRow],
-        fuzzy_llm_fn: Optional[Callable[[BankFeedRow, List[LedgerEntry]], Dict]] = None,
-    ) -> List[ReconciliationMatch]:
+        bank_rows: list[BankFeedRow],
+        fuzzy_llm_fn: Callable[[BankFeedRow, list[LedgerEntry]], dict] | None = None,
+    ) -> list[ReconciliationMatch]:
         self.matches = []
-        matched_rows: Dict[str, ReconciliationMatch] = {}
+        matched_rows: dict[str, ReconciliationMatch] = {}
         used_ledger_ids: set[str] = set()
-        pending_rows: List[BankFeedRow] = []
+        pending_rows: list[BankFeedRow] = []
 
         for bank_row in bank_rows:
             exact_entry = self._find_exact_entry(bank_row, used_ledger_ids)
@@ -85,14 +86,14 @@ class BankReconciliationEngine:
                 "previous_status": previous.status,
                 "new_status": decision,
                 "decision": decision,
-                "decided_at": datetime.now(timezone.utc).isoformat(),
+                "decided_at": datetime.now(UTC).isoformat(),
             }
         )
         return updated
 
     def _find_exact_entry(
         self, bank_row: BankFeedRow, used_ledger_ids: set[str]
-    ) -> Optional[LedgerEntry]:
+    ) -> LedgerEntry | None:
         narration = _normalize_code(bank_row.narration)
         for entry in self.ledger_entries:
             if entry.ledger_id in used_ledger_ids:
@@ -107,8 +108,8 @@ class BankReconciliationEngine:
     def _build_partial_match(
         self,
         bank_row: BankFeedRow,
-        available_entries: List[LedgerEntry],
-        fuzzy_llm_fn: Optional[Callable[[BankFeedRow, List[LedgerEntry]], Dict]],
+        available_entries: list[LedgerEntry],
+        fuzzy_llm_fn: Callable[[BankFeedRow, list[LedgerEntry]], dict] | None,
     ) -> ReconciliationMatch:
         if fuzzy_llm_fn is not None:
             proposal = fuzzy_llm_fn(bank_row, list(available_entries))
@@ -169,8 +170,8 @@ class BankReconciliationEngine:
     def _match_from_proposal(
         self,
         bank_row: BankFeedRow,
-        available_entries: List[LedgerEntry],
-        proposal: Dict,
+        available_entries: list[LedgerEntry],
+        proposal: dict,
     ) -> ReconciliationMatch:
         by_id = {entry.ledger_id: entry for entry in available_entries}
         raw_ids = proposal.get("matched_ledger_ids") or []

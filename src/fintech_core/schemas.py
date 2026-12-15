@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
-from typing import List, Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -29,7 +29,7 @@ class BankFeedRow(FintechBaseModel):
 
 class ReconciliationMatch(FintechBaseModel):
     bank_tx_id: str
-    matched_ledger_ids: List[str]
+    matched_ledger_ids: list[str]
     match_type: Literal["EXACT_DETERMINISTIC", "PARTIAL_OR_FUZZY_LLM", "UNMATCHED"]
     variance_amount: Decimal
     confidence: float
@@ -70,13 +70,13 @@ class CitationClaim(FintechBaseModel):
     doc_id: str
     chunk_id: str
     exact_quote: str
-    extracted_threshold: Optional[Decimal] = None
+    extracted_threshold: Decimal | None = None
 
 
 class LLMExplanationDraft(FintechBaseModel):
     alert_id: str
     summary: str
-    claims: List[CitationClaim] = Field(min_length = 1)
+    claims: list[CitationClaim] = Field(min_length = 1)
 
 
 class VerificationFailure(FintechBaseModel):
@@ -89,6 +89,6 @@ class VerifiedExplanation(FintechBaseModel):
     alert_id: str
     status: Literal["VERIFIED", "ESCALATED_TO_HUMAN"]
     attempts: int
-    summary: Optional[str] = None
-    verified_claims: List[CitationClaim] = Field(default_factory = list)
-    failures: List[VerificationFailure] = Field(default_factory = list)
+    summary: str | None = None
+    verified_claims: list[CitationClaim] = Field(default_factory = list)
+    failures: list[VerificationFailure] = Field(default_factory = list)

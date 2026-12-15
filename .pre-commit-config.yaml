@@ -1,0 +1,20 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.8
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+        files: ^(src/fintech_core/.*\.py|tests/test_fintech_core\.py)$
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: end-of-file-fixer
+        files: \.(py|md|js|css|html|txt|toml|yml|yaml|ps1)$
+      - id: trailing-whitespace
+        files: \.(py|md|js|css|html|txt|toml|yml|yaml|ps1)$
+      - id: check-json
+        files: ^standards\.config$
+        types: [text]
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]

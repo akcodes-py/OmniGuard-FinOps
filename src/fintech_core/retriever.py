@@ -3,7 +3,6 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
-from typing import Dict, List
 
 from .schemas import PolicyChunk
 
@@ -34,7 +33,7 @@ STOPWORDS = {
 
 
 class SimpleTFIDFRetriever:
-    def __init__(self, chunks: List[PolicyChunk]):
+    def __init__(self, chunks: list[PolicyChunk]):
         self.chunks = list(chunks)
         self._doc_tokens = [self.tokenize(chunk.text) for chunk in self.chunks]
         self._doc_freq = self._build_doc_freq()
@@ -43,17 +42,17 @@ class SimpleTFIDFRetriever:
         self._doc_norms = [self._norm(vector) for vector in self._doc_vectors]
 
     @staticmethod
-    def tokenize(text: str) -> List[str]:
+    def tokenize(text: str) -> list[str]:
         raw_tokens = re.findall(r"[a-z0-9]+", text.lower())
         return [token for token in raw_tokens if token not in STOPWORDS]
 
-    def retrieve(self, query: str, top_k: int = 3) -> List[PolicyChunk]:
+    def retrieve(self, query: str, top_k: int = 3) -> list[PolicyChunk]:
         if not self.chunks:
             return []
         query_tokens = self.tokenize(query)
         query_vector = self._vectorize(query_tokens)
         query_norm = self._norm(query_vector)
-        scored: List[tuple[float, int]] = []
+        scored: list[tuple[float, int]] = []
         for index, doc_vector in enumerate(self._doc_vectors):
             if query_norm == 0.0 or self._doc_norms[index] == 0.0:
                 score = 0.0
@@ -75,19 +74,19 @@ class SimpleTFIDFRetriever:
                 frequencies[token] += 1
         return frequencies
 
-    def _build_idf(self) -> Dict[str, float]:
+    def _build_idf(self) -> dict[str, float]:
         total_docs = len(self.chunks)
         return {
             token: math.log((total_docs + 1) / (count + 1)) + 1.0
             for token, count in self._doc_freq.items()
         }
 
-    def _vectorize(self, tokens: List[str]) -> Dict[str, float]:
+    def _vectorize(self, tokens: list[str]) -> dict[str, float]:
         counts = Counter(tokens)
         return {
             token: count * self._idf.get(token, 1.0)
             for token, count in counts.items()
         }
 
-    def _norm(self, vector: Dict[str, float]) -> float:
+    def _norm(self, vector: dict[str, float]) -> float:
         return math.sqrt(sum(value * value for value in vector.values()))

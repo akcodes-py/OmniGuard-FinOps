@@ -4,6 +4,22 @@ on:
   pull_request:
 
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install console and dev deps
+        run: pip install -r requirements-dev.txt
+      - name: Ruff
+        run: python -m ruff check src/fintech_core tests/test_fintech_core.py
+      - name: Mypy
+        run: python -m mypy
+      - name: Console tests
+        run: python -m pytest tests/test_fintech_core.py -q
+
   test:
     runs-on: ubuntu-latest
     steps:
